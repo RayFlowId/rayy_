@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>rayy – Download Video & Foto TikTok</title>
-<meta name="description" content="Download video TikTok HD tanpa watermark, foto slideshow, dan MP3. Gratis, tanpa login, bisa di semua perangkat.">
+<title>rayy – Dashboard</title>
+<meta name="description" content="rayy: download video dan foto TikTok serta Instagram. Gratis, tanpa login, bisa di semua perangkat.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#ffffff">
-<meta property="og:title" content="rayy – Download Video & Foto TikTok">
-<meta property="og:description" content="Video HD tanpa watermark, foto slideshow, dan MP3. Gratis, tanpa login.">
+<meta property="og:title" content="rayy – Download TikTok dan Instagram">
+<meta property="og:description" content="Video HD tanpa watermark, foto, dan Reels. Gratis, tanpa login.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%232d2a6e'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%23ebe9fb'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -18,13 +18,17 @@
 <a class="skip" href="#main">Langsung ke isi halaman</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="M16 10l5-3v10l-5-3z"/></symbol>
-    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></symbol>
-    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></symbol>
-    <symbol id="i-device" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
-    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/></symbol>
-    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 11l4.5 4.5 4.5-4.5"/><path d="M5 19h14"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6v.01"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 8h16"/><path d="M4 16h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></symbol>
+    <symbol id="i-tiktok" viewBox="0 0 24 24"><path d="M14 4v10.5a3.5 3.5 0 11-3.5-3.5"/><path d="M14 4c.4 2.4 2 4 4.5 4.2"/></symbol>
+    <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7v.01"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M7 6.5c1.6-.8 3.3-1.2 5-1.2s3.4.4 5 1.2c1.6 2.8 2.4 5.7 2.5 9.2-1.3 1-2.8 1.7-4.3 2l-.9-1.6c-.9.2-1.8.3-2.3.3s-1.4-.1-2.3-.3l-.9 1.6c-1.5-.3-3-1-4.3-2C4.600 12.200 5.400 9.300 7 6.500z"/><circle cx="9.200" cy="12.200" r="1.100"/><circle cx="14.800" cy="12.200" r="1.100"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M8 16L16 8"/><path d="M9 8h7v7"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
   </defs>
 </svg>
 
@@ -35,95 +39,157 @@
 </div>
 
 <header class="top">
-  <a class="brand" href="#"><span class="mark"></span>rayy</a>
-  <nav aria-label="Menu utama"><a href="#cara">Cara pakai</a><a href="#fitur">Fitur</a><a href="#format">Format</a><a href="#faq">FAQ</a></nav>
+  <a class="brand" href="#/home"><span class="mark"></span>rayy</a>
+
+  <div class="menu">
+    <button type="button" id="menuBtn" class="menu-btn" aria-expanded="false" aria-controls="menuPanel">
+      <svg class="ic i-open"><use href="#i-menu"/></svg>
+      <svg class="ic i-shut"><use href="#i-close"/></svg>
+      Menu
+    </button>
+    <nav id="menuPanel" class="menu-panel" aria-label="Menu utama" hidden>
+      <ul>
+        <li><a href="#/home" data-route="home"><svg class="ic"><use href="#i-home"/></svg>Home</a></li>
+        <li class="group">
+          <button type="button" id="dlToggle" class="grp-btn" aria-expanded="false" aria-controls="dlList">
+            <svg class="ic"><use href="#i-download"/></svg>Downloader
+            <svg class="ic chev"><use href="#i-chev"/></svg>
+          </button>
+          <ul id="dlList" hidden>
+            <li><a href="#/tiktok" data-route="tiktok"><svg class="ic"><use href="#i-tiktok"/></svg>TikTok</a></li>
+            <li><a href="#/instagram" data-route="instagram"><svg class="ic"><use href="#i-instagram"/></svg>Instagram</a></li>
+          </ul>
+        </li>
+        <li><a href="#/info" data-route="info"><svg class="ic"><use href="#i-info"/></svg>Info</a></li>
+      </ul>
+    </nav>
+  </div>
 </header>
 
 <main id="main">
-  <section class="hero">
-    <h1>Download video dan foto TikTok dengan kualitas terbaik</h1>
-    <p class="lead">Tempel link postingan, pilih hasil yang kamu mau, lalu simpan. Satu halaman, tanpa iklan yang mengganggu.</p>
 
-    <form id="form" class="field" novalidate>
-      <input id="url" type="url" inputmode="url" autocomplete="off" spellcheck="false"
-             placeholder="Tempel link TikTok di sini" aria-label="Link TikTok" aria-describedby="error">
-      <button type="button" id="paste" class="ghost" title="Tempel dari clipboard">Tempel</button>
-      <button type="submit" id="go" class="solid">Download</button>
-    </form>
-    <p id="error" class="error" role="alert" hidden></p>
-    <p class="hint">Mendukung link tiktok.com, vt.tiktok.com, dan vm.tiktok.com</p>
-    <ul class="pills">
-      <li><svg class="ic"><use href="#i-check"/></svg>Tanpa watermark</li>
-      <li><svg class="ic"><use href="#i-check"/></svg>Kualitas HD</li>
-      <li><svg class="ic"><use href="#i-check"/></svg>Tanpa login</li>
+  <!-- HOME: dashboard -->
+  <section class="view" data-view="home">
+    <div class="dash">
+      <div class="dash-intro">
+        <h1 class="dash-name" tabindex="-1">rayy</h1>
+        <p class="lead">Simpan video dan foto dari TikTok dan Instagram di satu tempat. Pilih salah satu di bawah untuk mulai.</p>
+        <div class="quick">
+          <a class="qcard" href="#/tiktok">
+            <svg class="ic lg"><use href="#i-tiktok"/></svg>
+            <div><b>TikTok</b><span>Video HD tanpa watermark, foto, MP3</span></div>
+            <svg class="ic go"><use href="#i-chev"/></svg>
+          </a>
+          <a class="qcard" href="#/instagram">
+            <svg class="ic lg"><use href="#i-instagram"/></svg>
+            <div><b>Instagram</b><span>Reels, video, dan foto postingan</span></div>
+            <svg class="ic go"><use href="#i-chev"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <section class="notices" aria-labelledby="noticeTitle">
+        <h2 id="noticeTitle">Pemberitahuan</h2>
+        <ul>
+          <li>
+            <div class="n-head"><b>Download Instagram sudah tersedia</b><span class="tag">Baru</span></div>
+            <time datetime="2026-11-29">29 November 2026</time>
+            <p>Tempel link Reels, video, atau foto Instagram di menu Downloader, lalu pilih Instagram.</p>
+          </li>
+          <li>
+            <div class="n-head"><b>Tampilan baru dengan menu</b></div>
+            <time datetime="2026-11-29">29 November 2026</time>
+            <p>Semua fitur sekarang ada di tombol Menu pojok kanan atas: Home, Downloader, dan Info.</p>
+          </li>
+          <li>
+            <div class="n-head"><b>TikTok tetap bisa dipakai</b></div>
+            <time datetime="2026-11-29">29 November 2026</time>
+            <p>Video HD tanpa watermark, foto slideshow, dan MP3 masih tersedia seperti biasa.</p>
+          </li>
+          <li>
+            <div class="n-head"><b>Hanya untuk postingan publik</b></div>
+            <time datetime="2026-11-29">29 November 2026</time>
+            <p>Akun privat atau postingan yang sudah dihapus tidak bisa diunduh.</p>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </section>
+
+  <!-- DOWNLOADER: TikTok dan Instagram (diisi dari template di bawah) -->
+  <section class="view" data-view="tiktok" data-platform="tiktok" hidden></section>
+  <section class="view" data-view="instagram" data-platform="instagram" hidden></section>
+
+  <!-- INFO: developer -->
+  <section class="view" data-view="info" hidden>
+    <div class="hero">
+      <h1 tabindex="-1">Info developer</h1>
+      <p class="lead">Ikuti atau hubungi developer rayy lewat sosial media di bawah ini.</p>
+    </div>
+    <ul class="social">
+      <li>
+        <a class="srow" href="https://www.tiktok.com/@rayykyoka?_r=1&amp;_t=ZS-9BoR3o12fMG" target="_blank" rel="noopener noreferrer">
+          <span class="sico"><svg class="ic lg"><use href="#i-tiktok"/></svg></span>
+          <span class="stxt"><b>TikTok</b><span>@rayykyoka</span></span>
+          <svg class="ic go"><use href="#i-ext"/></svg>
+          <span class="sr">(buka di tab baru)</span>
+        </a>
+      </li>
+      <li>
+        <a class="srow" href="https://www.instagram.com/ray.xyl?bqrl=d2E5c3o1OXlxZTE3" target="_blank" rel="noopener noreferrer">
+          <span class="sico"><svg class="ic lg"><use href="#i-instagram"/></svg></span>
+          <span class="stxt"><b>Instagram</b><span>@ray.xyl</span></span>
+          <svg class="ic go"><use href="#i-ext"/></svg>
+          <span class="sr">(buka di tab baru)</span>
+        </a>
+      </li>
+      <li>
+        <a class="srow" href="https://discord.gg/ucDm7e5vc" target="_blank" rel="noopener noreferrer">
+          <span class="sico"><svg class="ic lg"><use href="#i-discord"/></svg></span>
+          <span class="stxt"><b>Discord Server</b><span>Gabung ke server komunitas</span></span>
+          <svg class="ic go"><use href="#i-ext"/></svg>
+          <span class="sr">(buka di tab baru)</span>
+        </a>
+      </li>
     </ul>
-  </section>
-
-  <section id="loading" class="loading" role="status" hidden><span class="spin"></span>Memproses link, biasanya hanya beberapa detik…</section>
-  <section id="result" class="result" hidden aria-live="polite"></section>
-
-  <section id="historyBox" class="history" hidden>
-    <div class="row"><h2>Riwayat</h2><button id="clearHistory" class="link">Hapus riwayat</button></div>
-    <ul id="history"></ul>
-  </section>
-
-  <section id="cara" class="block">
-    <div class="head"><h2>Cara pakai</h2><p>Tiga langkah, biasanya selesai kurang dari 10 detik.</p></div>
-    <ol class="steps">
-      <li><span class="n">1</span><h3>Salin link</h3><p>Buka postingan di TikTok, tekan Bagikan, lalu pilih Salin link.</p></li>
-      <li><span class="n">2</span><h3>Tempel di rayy</h3><p>Tempel di kolom paling atas, lalu tekan Download. Tombol Tempel mengambil langsung dari clipboard.</p></li>
-      <li><span class="n">3</span><h3>Pilih dan simpan</h3><p>Pilih video HD, SD, foto, atau MP3. File masuk ke folder Download di perangkatmu.</p></li>
-    </ol>
-  </section>
-
-  <section id="fitur" class="block">
-    <div class="head"><h2>Fitur</h2><p>Semua yang dibutuhkan untuk menyimpan konten TikTok, tanpa menu yang berbelit.</p></div>
-    <div class="cards">
-      <article><svg class="ic lg"><use href="#i-video"/></svg><h3>Video HD tanpa watermark</h3><p>Resolusi tertinggi yang disediakan TikTok dipilih otomatis. Versi SD juga ada kalau kuota terbatas.</p></article>
-      <article><svg class="ic lg"><use href="#i-image"/></svg><h3>Foto dan slideshow</h3><p>Postingan foto tampil sebagai galeri. Simpan satu per satu atau unduh semuanya sekaligus.</p></article>
-      <article><svg class="ic lg"><use href="#i-music"/></svg><h3>Audio MP3</h3><p>Ambil musik atau suara dari postingan dalam format MP3.</p></article>
-      <article><svg class="ic lg"><use href="#i-device"/></svg><h3>Semua perangkat</h3><p>Jalan di HP, tablet, dan komputer lewat peramban. Tidak perlu pasang aplikasi.</p></article>
-      <article><svg class="ic lg"><use href="#i-lock"/></svg><h3>Tanpa akun</h3><p>Tidak ada pendaftaran dan tidak ada data login yang diminta.</p></article>
-      <article><svg class="ic lg"><use href="#i-clock"/></svg><h3>Riwayat lokal</h3><p>Enam link terakhir tersimpan di peramban kamu sendiri, bukan di server, dan bisa dihapus kapan saja.</p></article>
-    </div>
-  </section>
-
-  <section id="format" class="block">
-    <div class="head"><h2>Pilihan unduhan</h2><p>Apa saja yang bisa kamu simpan dari satu link.</p></div>
-    <div class="tablewrap">
-      <table>
-        <thead><tr><th>Jenis</th><th>Format</th><th>Keterangan</th></tr></thead>
-        <tbody>
-          <tr><td>Video HD</td><td>MP4</td><td>Tanpa watermark, kualitas tertinggi yang tersedia</td></tr>
-          <tr><td>Video SD</td><td>MP4</td><td>Tanpa watermark, ukuran file lebih kecil</td></tr>
-          <tr><td>Video watermark</td><td>MP4</td><td>Versi asli dari TikTok, lengkap dengan watermark</td></tr>
-          <tr><td>Foto</td><td>JPG</td><td>Untuk postingan foto atau slideshow</td></tr>
-          <tr><td>Musik</td><td>MP3</td><td>Audio dari postingan</td></tr>
-          <tr><td>Sampul</td><td>JPG</td><td>Gambar thumbnail video</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="faq" class="block faq">
-    <div class="head"><h2>Pertanyaan umum</h2></div>
-    <details><summary>Bagaimana cara mengambil link TikTok?</summary><p>Di aplikasi TikTok, buka postingan, tekan Bagikan, lalu Salin link. Link pendek seperti vt.tiktok.com juga bisa dipakai.</p></details>
-    <details><summary>File hasil download tersimpan di mana?</summary><p>Di folder Download pada HP atau komputer. Di iPhone, buka Safari, ketuk ikon Download, atau cari di aplikasi File.</p></details>
-    <details><summary>Kenapa video HD tidak muncul?</summary><p>Tidak semua video punya versi HD. Kalau tidak ada, rayy memberikan versi terbaik yang tersedia dari TikTok.</p></details>
-    <details><summary>Download gagal, apa penyebabnya?</summary><p>Biasanya akun pembuatnya privat, postingan sudah dihapus, atau linknya terpotong. Cek linknya, tunggu sebentar, lalu coba lagi.</p></details>
-    <details><summary>Apakah ada data yang disimpan?</summary><p>rayy tidak meminta akun. Riwayat link hanya tersimpan di peramban kamu dan bisa dihapus lewat tombol Hapus.</p></details>
-    <details><summary>Boleh dipakai ulang di akun lain?</summary><p>Semua konten milik pembuatnya. Pakai untuk koleksi pribadi, dan minta izin pembuat kalau ingin mengunggah ulang.</p></details>
   </section>
 </main>
 
 <footer>
   <div class="fwrap">
-    <div><a class="brand" href="#"><span class="mark"></span>rayy</a><p>Download video, foto, dan musik TikTok dengan cepat dan rapi.</p></div>
-    <nav aria-label="Menu footer"><a href="#cara">Cara pakai</a><a href="#fitur">Fitur</a><a href="#format">Format</a><a href="#faq">FAQ</a></nav>
+    <div><a class="brand" href="#/home"><span class="mark"></span>rayy</a><p>Download video, foto, dan musik dari TikTok dan Instagram dengan cepat dan rapi.</p></div>
+    <nav aria-label="Menu footer"><a href="#/home">Home</a><a href="#/tiktok">TikTok</a><a href="#/instagram">Instagram</a><a href="#/info">Info</a></nav>
   </div>
-  <p class="legal">rayy bukan bagian dari TikTok atau ByteDance. Semua konten milik pembuatnya masing-masing.</p>
+  <p class="legal">rayy bukan bagian dari TikTok, ByteDance, Instagram, atau Meta. Semua konten milik pembuatnya masing-masing.</p>
 </footer>
 <div id="toast" class="toast" role="status"></div>
+
+<!-- Template halaman downloader (dipakai TikTok dan Instagram) -->
+<template id="tpl-dl">
+  <div class="hero">
+    <h1 tabindex="-1" data-t="title"></h1>
+    <p class="lead" data-t="lead"></p>
+    <form class="field" novalidate>
+      <input type="url" inputmode="url" autocomplete="off" spellcheck="false">
+      <button type="button" class="ghost" data-act="paste" title="Tempel dari clipboard">Tempel</button>
+      <button type="submit" class="solid" data-act="go">Download</button>
+    </form>
+    <p class="error" role="alert" hidden></p>
+    <p class="hint" data-t="hint"></p>
+    <ul class="pills" data-t="pills"></ul>
+  </div>
+  <section class="loading" role="status" hidden><span class="spin"></span>Memproses link, biasanya hanya beberapa detik…</section>
+  <section class="result" hidden aria-live="polite"></section>
+  <section class="history" hidden>
+    <div class="row"><h2>Riwayat</h2><button type="button" class="link" data-act="clear">Hapus riwayat</button></div>
+    <ul></ul>
+  </section>
+  <section class="block">
+    <div class="head"><h2>Cara pakai</h2><p data-t="stepsLead"></p></div>
+    <ol class="steps" data-t="steps"></ol>
+  </section>
+</template>
+
 <script src="script.js"></script>
 </body>
 </html>

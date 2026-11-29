@@ -1,61 +1,57 @@
 (() => {
-  // Layanan pengambil data. Ganti jika Anda memakai API sendiri.
-  const API = 'https://www.tikwm.com/api/';
-  const ORIGIN = 'https://www.tikwm.com';
-  const VALID = /^https?:\/\/((www|vt|vm|m)\.)?tiktok\.com\//i;
+  'use strict';
 
-  const $ = (s) => document.querySelector(s);
-  const form = $('#form'), input = $('#url'), go = $('#go'), errBox = $('#error');
-  const loading = $('#loading'), result = $('#result');
-  const historyBox = $('#historyBox'), historyList = $('#history');
+  /* =========================================================
+     Pengaturan layanan pengambil data (ganti jika pakai API sendiri)
+     ========================================================= */
+  const TT_API = 'https://www.tikwm.com/api/';
+  const TT_ORIGIN = 'https://www.tikwm.com';
 
-  const abs = (u) => (!u ? '' : u.startsWith('http') ? u : ORIGIN + (u.startsWith('/') ? '' : '/') + u);
+  // Instagram: daftar layanan yang dicoba berurutan. Kalau yang pertama gagal
+  // atau kosong, lanjut ke berikutnya. Tambah, hapus, atau ganti sesuai kebutuhan.
+  // Tiap fungsi menerima link Instagram dan mengembalikan URL permintaan (GET, hasil JSON).
+  const IG_APIS = [
+    (u) => `https://api.siputzx.my.id/api/d/igdl?url=${encodeURIComponent(u)}`,
+    (u) => `https://api.vreden.my.id/api/igdl?url=${encodeURIComponent(u)}`
+  ];
+
+  const TT_VALID = /^https?:\/\/((www|vt|vm|m)\.)?tiktok\.com\//i;
+  const IG_VALID = /^https?:\/\/((www|m)\.)?instagram\.com\/(p|reel|reels|tv|share)\//i;
+
+  /* =========================================================
+     Utilitas
+     ========================================================= */
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const mk = (tag, cls, text) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  };
   const fmt = (n) => (n == null ? '' : n >= 1e6 ? (n / 1e6).toFixed(1) + ' jt' : n >= 1e3 ? (n / 1e3).toFixed(1) + ' rb' : String(n));
   const mb = (b) => (b ? (b / 1048576).toFixed(1) + ' MB' : '');
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   let toastTimer;
   function toast(msg) {
     const t = $('#toast'); t.textContent = msg; t.classList.add('show');
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
   }
-  function showError(msg) { errBox.textContent = msg; errBox.hidden = !msg; input.setAttribute('aria-invalid', msg ? 'true' : 'false'); }
 
-  // ---- Riwayat (tersimpan di peramban) ----
-  const getHistory = () => { try { return JSON.parse(localStorage.getItem('rayy_history')) || []; } catch { return []; } };
-  const setHistory = (h) => { try { localStorage.setItem('rayy_history', JSON.stringify(h)); } catch {} };
-  function renderHistory() {
-    const h = getHistory(); historyBox.hidden = !h.length; historyList.innerHTML = '';
-    h.forEach((item) => {
-      const li = document.createElement('li');
-      const s = document.createElement('span'); s.textContent = item.title || item.url;
-      const b = document.createElement('button'); b.textContent = 'Buka lagi';
-      b.onclick = () => { input.value = item.url; form.requestSubmit(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
-      li.append(s, b); historyList.append(li);
-    });
-  }
-  function pushHistory(url, title) {
-    const h = getHistory().filter((x) => x.url !== url);
-    h.unshift({ url, title: (title || '').slice(0, 80) });
-    setHistory(h.slice(0, 6)); renderHistory();
-  }
-  $('#clearHistory').onclick = () => { setHistory([]); renderHistory(); };
-
-  // ---- Tempel dari clipboard ----
-  $('#paste').onclick = async () => {
-    try { input.value = (await navigator.clipboard.readText()).trim(); input.focus(); if (VALID.test(input.value)) form.requestSubmit(); }
-    catch { toast('Clipboard diblokir, tempel manual saja (Ctrl+V)'); input.focus(); }
-  };
-
-  // ---- Unduh file ----
+  // ---- Unduh file (dipakai TikTok dan Instagram) ----
   async function download(url, name, btn) {
     const label = btn && btn.innerHTML;
     let bar, sub;
     if (btn) {
-      btn.disabled = true; btn.querySelector('span').textContent = 'Mengunduh…';
-      sub = btn.querySelector('small'); bar = document.createElement('i'); bar.className = 'bar'; btn.append(bar);
+      btn.disabled = true;
+      const main = btn.querySelector('span'); if (main) main.textContent = 'Mengunduh…';
+      sub = btn.querySelector('small');
+      bar = mk('i', 'bar'); btn.append(bar);
     }
     try {
-      const res = await fetch(url); if (!res.ok) throw new Error();
+      const res = await fetch(url, { referrerPolicy: 'no-referrer' });
+      if (!res.ok) throw new Error();
       const total = +res.headers.get('content-length') || 0;
       let blob;
       if (res.body && total) {
@@ -64,7 +60,8 @@
           const { done, value } = await reader.read(); if (done) break;
           chunks.push(value); got += value.length;
           const pct = Math.min(100, Math.round((got / total) * 100));
-          if (bar) bar.style.width = pct + '%'; if (sub) sub.textContent = pct + '%';
+          if (bar) bar.style.width = pct + '%';
+          if (sub) sub.textContent = pct + '%';
         }
         blob = new Blob(chunks, { type: res.headers.get('content-type') || '' });
       } else blob = await res.blob();
@@ -75,62 +72,76 @@
       toast('Download dimulai');
     } catch {
       window.open(url, '_blank', 'noopener'); // cadangan jika diblokir CORS
-      toast('Dibuka di tab baru. Tekan lama pada videonya, lalu pilih Simpan.');
-    } finally { if (btn) { btn.disabled = false; btn.innerHTML = label; } }
+      toast('Dibuka di tab baru. Tekan lama pada filenya, lalu pilih Simpan.');
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerHTML = label; }
+    }
   }
 
   function dlButton(text, sub, url, name, primary) {
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'dl' + (primary ? ' primary' : '');
-    b.innerHTML = '<span></span><small></small>';
-    b.firstChild.textContent = text; b.lastChild.textContent = sub || '';
+    const b = mk('button', 'dl' + (primary ? ' primary' : ''));
+    b.type = 'button';
+    b.append(mk('span', '', text), mk('small', '', sub || ''));
     b.onclick = () => download(url, name, b);
     return b;
   }
 
-  // ---- Tampilkan hasil ----
-  function render(d) {
+  /* =========================================================
+     TikTok
+     ========================================================= */
+  const ttAbs = (u) => (!u ? '' : u.startsWith('http') ? u : TT_ORIGIN + (u.startsWith('/') ? '' : '/') + u);
+
+  async function fetchTikTok(url) {
+    const res = await fetch(`${TT_API}?url=${encodeURIComponent(url)}&hd=1`);
+    const json = await res.json();
+    if (json.code !== 0 || !json.data) throw new Error(json.msg || 'gagal');
+    return { data: json.data, title: json.data.title };
+  }
+
+  function renderTikTok(result, d) {
+    const abs = ttAbs;
     const id = d.id || Date.now(), images = d.images || [];
     const isPhoto = images.length > 0;
     result.className = 'result' + (isPhoto ? ' photo-mode' : '');
     result.innerHTML = '';
 
-    const info = document.createElement('div'); info.className = 'info';
-    const author = document.createElement('div'); author.className = 'author';
-    const av = document.createElement('img'); av.src = abs(d.author && d.author.avatar); av.alt = '';
-    const who = document.createElement('div');
-    const nm = document.createElement('b'); nm.textContent = (d.author && d.author.nickname) || 'TikTok';
-    const un = document.createElement('span'); un.textContent = d.author && d.author.unique_id ? '@' + d.author.unique_id : '';
-    who.append(nm, un); author.append(av, who);
-    const title = document.createElement('p'); title.className = 'title'; title.textContent = d.title || '';
-    const stats = document.createElement('div'); stats.className = 'stats';
+    const info = mk('div', 'info');
+    const author = mk('div', 'author');
+    const av = mk('img'); av.src = abs(d.author && d.author.avatar); av.alt = '';
+    const who = mk('div');
+    who.append(
+      mk('b', '', (d.author && d.author.nickname) || 'TikTok'),
+      mk('span', '', d.author && d.author.unique_id ? '@' + d.author.unique_id : '')
+    );
+    author.append(av, who);
+    const stats = mk('div', 'stats');
     [['Ditonton', d.play_count], ['Suka', d.digg_count], ['Komentar', d.comment_count]]
-      .filter(([, v]) => v != null).forEach(([k, v]) => { const s = document.createElement('span'); s.textContent = `${fmt(v)} ${k.toLowerCase()}`; stats.append(s); });
-    const actions = document.createElement('div'); actions.className = 'actions';
-    info.append(author, title, stats, actions);
+      .filter(([, v]) => v != null).forEach(([k, v]) => stats.append(mk('span', '', `${fmt(v)} ${k.toLowerCase()}`)));
+    const actions = mk('div', 'actions');
+    info.append(author, mk('p', 'title', d.title || ''), stats, actions);
 
     if (isPhoto) {
-      const grid = document.createElement('div'); grid.className = 'photos';
+      const grid = mk('div', 'photos');
       images.forEach((u, i) => {
-        const f = document.createElement('div'); f.className = 'photo';
-        const im = document.createElement('img'); im.src = abs(u); im.loading = 'lazy'; im.alt = `Foto ${i + 1}`;
-        const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Simpan foto';
+        const f = mk('div', 'photo');
+        const im = mk('img'); im.src = abs(u); im.loading = 'lazy'; im.alt = `Foto ${i + 1}`;
+        const b = mk('button', '', 'Simpan foto'); b.type = 'button';
         b.onclick = () => download(abs(u), `tiktok-${id}-${i + 1}.jpg`);
         f.append(im, b); grid.append(f);
       });
-      const all = document.createElement('button'); all.type = 'button'; all.className = 'dl primary';
+      const all = mk('button', 'dl primary'); all.type = 'button';
       all.innerHTML = `<span>Download semua foto</span><small>${images.length} foto</small>`;
       all.onclick = async () => {
         all.disabled = true;
-        for (let i = 0; i < images.length; i++) { await download(abs(images[i]), `tiktok-${id}-${i + 1}.jpg`); await new Promise((r) => setTimeout(r, 450)); }
+        for (let i = 0; i < images.length; i++) { await download(abs(images[i]), `tiktok-${id}-${i + 1}.jpg`); await sleep(450); }
         all.disabled = false;
       };
       actions.append(all);
       if (d.music) actions.append(dlButton('Musik MP3', '', abs(d.music), `tiktok-${id}.mp3`));
       result.append(info, grid);
     } else {
-      const media = document.createElement('div'); media.className = 'media';
-      const v = document.createElement('video'); v.controls = true; v.playsInline = true; v.preload = 'metadata';
+      const media = mk('div', 'media');
+      const v = mk('video'); v.controls = true; v.playsInline = true; v.preload = 'metadata';
       v.poster = abs(d.cover); v.src = abs(d.play);
       media.append(v);
       const hd = d.hdplay ? abs(d.hdplay) : abs(d.play);
@@ -141,32 +152,306 @@
       if (d.cover) actions.append(dlButton('Gambar sampul', '', abs(d.cover), `tiktok-${id}-cover.jpg`));
       result.append(media, info);
     }
-    result.hidden = false;
-    result.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  // ---- Kirim form ----
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault(); showError(''); result.hidden = true;
-    const url = input.value.trim();
-    if (!url) return showError('Link belum diisi. Tempel link TikTok, lalu tekan Download.');
-    if (!VALID.test(url)) return showError('Ini bukan link TikTok. Salin lewat tombol Bagikan di TikTok, lalu tempel lagi.');
-    go.disabled = true; loading.hidden = false;
-    try {
-      const res = await fetch(`${API}?url=${encodeURIComponent(url)}&hd=1`);
-      const json = await res.json();
-      if (json.code !== 0 || !json.data) throw new Error(json.msg || 'gagal');
-      render(json.data); pushHistory(url, json.data.title);
-    } catch (err) {
-      showError('Video tidak bisa diambil. Akunnya mungkin privat atau postingan sudah dihapus. Cek linknya, lalu coba lagi.');
-    } finally { go.disabled = false; loading.hidden = true; }
-  });
+  /* =========================================================
+     Instagram
+     ========================================================= */
+  const VID_EXT = /\.(mp4|mov|webm|m4v)(\?|#|$)/i;
+  const IMG_EXT = /\.(jpe?g|png|webp|heic)(\?|#|$)/i;
+  const URL_KEYS = ['url', 'download_url', 'downloadUrl', 'download', 'video_url', 'videoUrl', 'video', 'image_url', 'imageUrl', 'image', 'src', 'link', 'href', 'display_url', 'thumbnail_url', 'thumbnail'];
+  const THUMB_KEYS = ['thumbnail', 'thumb', 'thumbnail_url', 'cover', 'preview', 'poster', 'display_url'];
+  const SKIP_KEYS = /avatar|profile|owner|author|user|creator/i;
+  const isHttp = (s) => typeof s === 'string' && /^https?:\/\//i.test(s);
+  const isIgPage = (s) => /^https?:\/\/((www|m)\.)?instagram\.com\//i.test(s);
+  const pick = (o, keys) => { for (const k of keys) if (isHttp(o[k])) return [k, o[k]]; return null; };
 
-  input.addEventListener('input', () => showError(''));
-  renderHistory();
+  // Layanan yang berbeda mengembalikan bentuk JSON yang berbeda,
+  // jadi daftar media dicari secara fleksibel dari seluruh respons.
+  function extractMedia(json) {
+    const items = [], seen = new Set();
+    const push = (url, type, thumb) => {
+      if (isIgPage(url) || seen.has(url)) return;
+      seen.add(url); items.push({ url, type, thumb: thumb || '' });
+    };
+    const typeOf = (url, key, node, thumb) => {
+      const t = String(node.type || node.media_type || node.mime || '').toLowerCase();
+      if (/video|mp4/.test(t) || /video/i.test(key)) return 'video';
+      if (/image|photo|jpe?g|png/.test(t) || /image/i.test(key)) return 'image';
+      if (VID_EXT.test(url)) return 'video';
+      if (IMG_EXT.test(url)) return 'image';
+      return thumb && thumb !== url ? 'video' : 'image';
+    };
+    const visit = (node, depth, inArray) => {
+      if (node == null || depth > 7) return;
+      if (typeof node === 'string') { if (inArray && isHttp(node)) push(node, VID_EXT.test(node) ? 'video' : 'image'); return; }
+      if (Array.isArray(node)) { node.forEach((n) => visit(n, depth + 1, true)); return; }
+      if (typeof node !== 'object') return;
+      const main = pick(node, URL_KEYS);
+      if (main) {
+        const th = pick(node, THUMB_KEYS);
+        push(main[1], typeOf(main[1], main[0], node, th && th[1]), th && th[1]);
+        return;
+      }
+      for (const [k, v] of Object.entries(node)) if (!SKIP_KEYS.test(k)) visit(v, depth + 1, false);
+    };
+    visit(json, 0, false);
+    return items;
+  }
+
+  function findCaption(o, depth = 0) {
+    if (!o || typeof o !== 'object' || depth > 3) return '';
+    for (const k of ['caption', 'title', 'description', 'text']) {
+      if (typeof o[k] === 'string' && o[k].trim() && !isHttp(o[k])) return o[k].trim();
+    }
+    for (const v of Object.values(o)) {
+      const c = findCaption(Array.isArray(v) ? v[0] : v, depth + 1);
+      if (c) return c;
+    }
+    return '';
+  }
+
+  // Buang parameter pelacak (?igsh=...) supaya link lebih mudah dikenali layanan.
+  function cleanIg(raw) {
+    try {
+      const u = new URL(raw);
+      let p = u.pathname; if (!p.endsWith('/')) p += '/';
+      return `https://www.instagram.com${p}`;
+    } catch { return raw; }
+  }
+
+  async function fetchInstagram(raw) {
+    const url = cleanIg(raw);
+    let lastErr = new Error('gagal');
+    for (const build of IG_APIS) {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 20000);
+      try {
+        const res = await fetch(build(url), { signal: ctl.signal });
+        if (!res.ok) throw new Error('http ' + res.status);
+        const json = await res.json();
+        const items = extractMedia(json);
+        if (items.length) {
+          const caption = findCaption(json);
+          return { data: { items, caption }, title: caption };
+        }
+        lastErr = new Error('kosong');
+      } catch (e) { lastErr = e; }
+      finally { clearTimeout(timer); }
+    }
+    throw lastErr;
+  }
+
+  function renderInstagram(result, { items, caption }) {
+    const stamp = Date.now();
+    const ext = (it) => (it.type === 'video' ? 'mp4' : 'jpg');
+    const name = (it, i) => `instagram-${stamp}-${i + 1}.${ext(it)}`;
+    result.className = 'result photo-mode';
+    result.innerHTML = '';
+
+    const info = mk('div', 'info');
+    const head = mk('div', 'author');
+    const who = mk('div');
+    const nv = items.filter((i) => i.type === 'video').length, ni = items.length - nv;
+    const count = [nv && `${nv} video`, ni && `${ni} foto`].filter(Boolean).join(' dan ');
+    who.append(mk('b', '', 'Instagram'), mk('span', '', count));
+    head.append(who);
+    info.append(head);
+    if (caption) info.append(mk('p', 'title', caption));
+
+    const grid = mk('div', 'photos ig' + (items.length === 1 ? ' one' : ''));
+    items.forEach((it, i) => {
+      const card = mk('div', 'photo' + (it.type === 'video' ? ' vid' : ''));
+      let node;
+      if (it.type === 'video') {
+        node = mk('video'); node.controls = true; node.playsInline = true; node.preload = 'metadata';
+        node.referrerPolicy = 'no-referrer'; if (it.thumb) node.poster = it.thumb; node.src = it.url;
+      } else {
+        node = mk('img'); node.loading = 'lazy'; node.referrerPolicy = 'no-referrer'; node.alt = `Foto ${i + 1}`; node.src = it.url;
+      }
+      const b = mk('button', '', it.type === 'video' ? 'Simpan video' : 'Simpan foto'); b.type = 'button';
+      b.onclick = () => download(it.url, name(it, i));
+      card.append(node, b); grid.append(card);
+    });
+
+    if (items.length > 1) {
+      const all = mk('button', 'dl primary'); all.type = 'button';
+      all.append(mk('span', '', 'Download semua'), mk('small', '', `${items.length} file`));
+      all.onclick = async () => {
+        all.disabled = true;
+        for (let i = 0; i < items.length; i++) { await download(items[i].url, name(items[i], i)); await sleep(450); }
+        all.disabled = false;
+      };
+      const actions = mk('div', 'actions'); actions.append(all); info.append(actions);
+    }
+    result.append(info, grid);
+  }
+
+  /* =========================================================
+     Halaman downloader (satu template untuk TikTok dan Instagram)
+     ========================================================= */
+  const CHECK = '<svg class="ic"><use href="#i-check"/></svg>';
+  const PLATFORMS = {
+    tiktok: {
+      historyKey: 'rayy_history_tiktok',
+      legacyKey: 'rayy_history', // riwayat versi lama dipindahkan ke sini
+      valid: TT_VALID, fetch: fetchTikTok, render: renderTikTok,
+      title: 'Download video dan foto TikTok dengan kualitas terbaik',
+      lead: 'Tempel link postingan, pilih hasil yang kamu mau, lalu simpan. Satu halaman, tanpa iklan yang mengganggu.',
+      placeholder: 'Tempel link TikTok di sini', aria: 'Link TikTok',
+      hint: 'Mendukung link tiktok.com, vt.tiktok.com, dan vm.tiktok.com',
+      pills: ['Tanpa watermark', 'Kualitas HD', 'Tanpa login'],
+      stepsLead: 'Tiga langkah, biasanya selesai kurang dari 10 detik.',
+      steps: [
+        ['Salin link', 'Buka postingan di TikTok, tekan Bagikan, lalu pilih Salin link.'],
+        ['Tempel di rayy', 'Tempel di kolom paling atas, lalu tekan Download. Tombol Tempel mengambil langsung dari clipboard.'],
+        ['Pilih dan simpan', 'Pilih video HD, SD, foto, atau MP3. File masuk ke folder Download di perangkatmu.']
+      ],
+      emptyMsg: 'Link belum diisi. Tempel link TikTok, lalu tekan Download.',
+      invalidMsg: 'Ini bukan link TikTok. Salin lewat tombol Bagikan di TikTok, lalu tempel lagi.',
+      failMsg: 'Video tidak bisa diambil. Akunnya mungkin privat atau postingan sudah dihapus. Cek linknya, lalu coba lagi.'
+    },
+    instagram: {
+      historyKey: 'rayy_history_instagram',
+      valid: IG_VALID, fetch: fetchInstagram, render: renderInstagram,
+      title: 'Download Reels, video, dan foto Instagram',
+      lead: 'Tempel link Reels atau postingan Instagram, pilih hasil yang kamu mau, lalu simpan.',
+      placeholder: 'Tempel link Instagram di sini', aria: 'Link Instagram',
+      hint: 'Mendukung link instagram.com untuk Reels (/reel/), video, dan foto (/p/)',
+      pills: ['Reels dan video', 'Foto dan carousel', 'Tanpa login'],
+      stepsLead: 'Tiga langkah. Hanya untuk postingan dari akun publik.',
+      steps: [
+        ['Salin link', 'Buka Reels atau postingan di Instagram, tekan ikon kirim, lalu pilih Salin link.'],
+        ['Tempel di rayy', 'Tempel di kolom paling atas, lalu tekan Download. Tombol Tempel mengambil langsung dari clipboard.'],
+        ['Pilih dan simpan', 'Pilih video atau foto yang mau disimpan. File masuk ke folder Download di perangkatmu.']
+      ],
+      emptyMsg: 'Link belum diisi. Tempel link Instagram, lalu tekan Download.',
+      invalidMsg: 'Ini bukan link postingan Instagram. Pilih Salin link dari Reels atau postingan, lalu tempel lagi.',
+      failMsg: 'Media tidak bisa diambil. Akunnya mungkin privat, postingan sudah dihapus, atau layanan sedang sibuk. Cek linknya, lalu coba lagi.'
+    }
+  };
+
+  function mountDownloader(key, cfg, root) {
+    root.append($('#tpl-dl').content.cloneNode(true));
+    const set = (name, text) => { $(`[data-t="${name}"]`, root).textContent = text; };
+    set('title', cfg.title); set('lead', cfg.lead); set('hint', cfg.hint); set('stepsLead', cfg.stepsLead);
+    cfg.pills.forEach((p) => { const li = mk('li'); li.innerHTML = CHECK; li.append(p); $('[data-t="pills"]', root).append(li); });
+    cfg.steps.forEach(([h, p], i) => {
+      const li = mk('li');
+      li.append(mk('span', 'n', String(i + 1)), mk('h3', '', h), mk('p', '', p));
+      $('[data-t="steps"]', root).append(li);
+    });
+
+    const form = $('form', root), input = $('input', root), go = $('[data-act="go"]', root);
+    const errBox = $('.error', root), loading = $('.loading', root), result = $('.result', root);
+    const historyBox = $('.history', root), historyList = $('.history ul', root);
+    errBox.id = `err-${key}`;
+    input.placeholder = cfg.placeholder; input.setAttribute('aria-label', cfg.aria); input.setAttribute('aria-describedby', errBox.id);
+
+    const showError = (msg) => { errBox.textContent = msg; errBox.hidden = !msg; input.setAttribute('aria-invalid', msg ? 'true' : 'false'); };
+
+    // Riwayat (tersimpan di peramban)
+    const getHistory = () => {
+      try {
+        const raw = localStorage.getItem(cfg.historyKey) ?? (cfg.legacyKey ? localStorage.getItem(cfg.legacyKey) : null);
+        return JSON.parse(raw) || [];
+      } catch { return []; }
+    };
+    const setHistory = (h) => { try { localStorage.setItem(cfg.historyKey, JSON.stringify(h)); } catch {} };
+    function renderHistory() {
+      const h = getHistory(); historyBox.hidden = !h.length; historyList.innerHTML = '';
+      h.forEach((item) => {
+        const li = mk('li');
+        const b = mk('button', '', 'Buka lagi'); b.type = 'button';
+        b.onclick = () => { input.value = item.url; form.requestSubmit(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+        li.append(mk('span', '', item.title || item.url), b); historyList.append(li);
+      });
+    }
+    function pushHistory(url, title) {
+      const h = getHistory().filter((x) => x.url !== url);
+      h.unshift({ url, title: (title || '').slice(0, 80) });
+      setHistory(h.slice(0, 6)); renderHistory();
+    }
+    $('[data-act="clear"]', root).onclick = () => { setHistory([]); renderHistory(); };
+
+    // Tempel dari clipboard
+    $('[data-act="paste"]', root).onclick = async () => {
+      try {
+        input.value = (await navigator.clipboard.readText()).trim(); input.focus();
+        if (cfg.valid.test(input.value)) form.requestSubmit();
+      } catch { toast('Clipboard diblokir, tempel manual saja (Ctrl+V)'); input.focus(); }
+    };
+
+    // Kirim form
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault(); showError(''); result.hidden = true;
+      const url = input.value.trim();
+      if (!url) return showError(cfg.emptyMsg);
+      if (!cfg.valid.test(url)) return showError(cfg.invalidMsg);
+      go.disabled = true; loading.hidden = false;
+      try {
+        const { data, title } = await cfg.fetch(url);
+        cfg.render(result, data);
+        result.hidden = false;
+        result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        pushHistory(url, title);
+      } catch { showError(cfg.failMsg); }
+      finally { go.disabled = false; loading.hidden = true; }
+    });
+    input.addEventListener('input', () => showError(''));
+    renderHistory();
+  }
+
+  $$('[data-platform]').forEach((root) => mountDownloader(root.dataset.platform, PLATFORMS[root.dataset.platform], root));
+
+  /* =========================================================
+     Menu kanan atas
+     ========================================================= */
+  const menuBtn = $('#menuBtn'), menuPanel = $('#menuPanel');
+  const dlToggle = $('#dlToggle'), dlList = $('#dlList');
+  const setDl = (open) => { dlList.hidden = !open; dlToggle.setAttribute('aria-expanded', String(open)); };
+  dlToggle.addEventListener('click', () => setDl(dlList.hidden));
+  const setMenu = (open) => { menuPanel.hidden = !open; menuBtn.setAttribute('aria-expanded', String(open)); if (!open) setDl(false); };
+  menuBtn.addEventListener('click', () => setMenu(menuPanel.hidden));
+  menuPanel.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('click', (e) => { if (!menuPanel.hidden && !e.target.closest('.menu')) setMenu(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menuPanel.hidden) { setMenu(false); menuBtn.focus(); } });
+
+  /* =========================================================
+     Perpindahan halaman (Home, TikTok, Instagram, Info)
+     ========================================================= */
+  const TITLES = {
+    home: 'rayy – Dashboard',
+    tiktok: 'rayy – Download TikTok',
+    instagram: 'rayy – Download Instagram',
+    info: 'rayy – Info developer'
+  };
+  const views = $$('[data-view]');
+  let firstRoute = true;
+
+  function route() {
+    const raw = location.hash.replace(/^#\/?/, '');
+    const name = TITLES[raw] ? raw : 'home';
+    views.forEach((v) => { v.hidden = v.dataset.view !== name; });
+    $$('[data-route]').forEach((a) => {
+      if (a.dataset.route === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    document.title = TITLES[name];
+    setMenu(false);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (!firstRoute) {
+      const h = $('h1', views.find((v) => v.dataset.view === name));
+      if (h) h.focus({ preventScroll: true });
+    }
+    firstRoute = false;
+  }
+  addEventListener('hashchange', route);
+  route();
 })();
 
-// Latar: partikel jaringan + orb bokeh + cahaya kursor
+/* =========================================================
+   Latar: partikel jaringan + orb bokeh + cahaya kursor
+   ========================================================= */
 (() => {
   const c = document.getElementById('bg'); if (!c) return;
   const ctx = c.getContext('2d');
