@@ -7,12 +7,12 @@
   const TT_API = 'https://www.tikwm.com/api/';
   const TT_ORIGIN = 'https://www.tikwm.com';
 
-  // Instagram: endpoint GET SIPUTZX yang terdokumentasi.
-  // Fallback memakai endpoint Instagram lain pada layanan yang sama.
+  // Instagram: daftar layanan yang dicoba berurutan. Kalau yang pertama gagal
+  // atau kosong, lanjut ke berikutnya. Tambah, hapus, atau ganti sesuai kebutuhan.
+  // Tiap fungsi menerima link Instagram dan mengembalikan URL permintaan (GET, hasil JSON).
   const IG_APIS = [
-    { name: 'SIPUTZX SSSInstagram', build: (u) => `https://api.siputzx.my.id/api/d/sssinstagram?url=${encodeURIComponent(u)}` },
-    { name: 'SIPUTZX Igram', build: (u) => `https://api.siputzx.my.id/api/d/igram?url=${encodeURIComponent(u)}` },
-    { name: 'SIPUTZX FastDL', build: (u) => `https://api.siputzx.my.id/api/d/fastdl?url=${encodeURIComponent(u)}` }
+    (u) => `https://api.siputzx.my.id/api/d/igdl?url=${encodeURIComponent(u)}`,
+    (u) => `https://api.vreden.my.id/api/igdl?url=${encodeURIComponent(u)}`
   ];
 
   const TT_VALID = /^https?:\/\/((www|vt|vm|m)\.)?tiktok\.com\//i;
@@ -159,7 +159,7 @@
      ========================================================= */
   const VID_EXT = /\.(mp4|mov|webm|m4v)(\?|#|$)/i;
   const IMG_EXT = /\.(jpe?g|png|webp|heic)(\?|#|$)/i;
-  const URL_KEYS = ['url', 'download_url', 'downloadUrl', 'download', 'video_url', 'videoUrl', 'video', 'image_url', 'imageUrl', 'image', 'src', 'link', 'href', 'display_url'];
+  const URL_KEYS = ['url', 'download_url', 'downloadUrl', 'download', 'video_url', 'videoUrl', 'video', 'image_url', 'imageUrl', 'image', 'src', 'link', 'href', 'display_url', 'thumbnail_url', 'thumbnail'];
   const THUMB_KEYS = ['thumbnail', 'thumb', 'thumbnail_url', 'cover', 'preview', 'poster', 'display_url'];
   const SKIP_KEYS = /avatar|profile|owner|author|user|creator/i;
   const isHttp = (s) => typeof s === 'string' && /^https?:\/\//i.test(s);
@@ -222,42 +222,24 @@
 
   async function fetchInstagram(raw) {
     const url = cleanIg(raw);
-    const errors = [];
-    for (const api of IG_APIS) {
+    let lastErr = new Error('gagal');
+    for (const build of IG_APIS) {
       const ctl = new AbortController();
       const timer = setTimeout(() => ctl.abort(), 20000);
       try {
-        const res = await fetch(api.build(url), {
-          method: 'GET',
-          headers: { Accept: 'application/json' },
-          signal: ctl.signal
-        });
-        const body = await res.text();
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        let json;
-        try { json = JSON.parse(body); }
-        catch { throw new Error('Respons API bukan JSON yang valid'); }
-
-        // Beberapa layanan mengembalikan status sukses/gagal dengan struktur berbeda.
-        if (json && (json.status === false || json.success === false)) {
-          throw new Error(json.message || json.error || 'API menolak link ini');
-        }
+        const res = await fetch(build(url), { signal: ctl.signal });
+        if (!res.ok) throw new Error('http ' + res.status);
+        const json = await res.json();
         const items = extractMedia(json);
         if (items.length) {
           const caption = findCaption(json);
           return { data: { items, caption }, title: caption };
         }
-        throw new Error(json?.message || json?.error || 'Respons API tidak berisi URL media');
-      } catch (e) {
-        const reason = e?.name === 'AbortError' ? 'waktu tunggu habis' : (e?.message || 'kesalahan tidak diketahui');
-        errors.push(`${api.name}: ${reason}`);
-      } finally {
-        clearTimeout(timer);
-      }
+        lastErr = new Error('kosong');
+      } catch (e) { lastErr = e; }
+      finally { clearTimeout(timer); }
     }
-    const error = new Error('Semua layanan Instagram gagal. ' + errors.join(' | '));
-    error.name = 'InstagramApiError';
-    throw error;
+    throw lastErr;
   }
 
   function renderInstagram(result, { items, caption }) {
@@ -413,10 +395,7 @@
         result.hidden = false;
         result.scrollIntoView({ behavior: 'smooth', block: 'start' });
         pushHistory(url, title);
-      } catch (err) {
-        const detail = key === 'instagram' && err?.message ? ` Detail: ${err.message}` : '';
-        showError(cfg.failMsg + detail);
-      }
+      } catch { showError(cfg.failMsg); }
       finally { go.disabled = false; loading.hidden = true; }
     });
     input.addEventListener('input', () => showError(''));

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Pantau ketersediaan layanan API Rayy.">
+  <title>API Status – rayy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="status.css">
+</head>
+<body>
+  <a class="skip" href="#main">Langsung ke isi halaman</a>
+  <header class="top">
+    <a class="brand" href="index.html"><span class="mark"></span>rayy</a>
+    <nav class="status-nav" aria-label="Navigasi"><a href="index.html">Kembali ke Downloader</a></nav>
+  </header>
+  <main id="main" class="status-main">
+    <section class="status-intro">
+      <p class="eyebrow">TRANSPARANSI LAYANAN</p>
+      <h1>API Status</h1>
+      <p class="lead">Pantau koneksi layanan yang digunakan Rayy. Pemeriksaan menguji apakah server API dapat dijangkau, bukan menjamin setiap tautan bisa diunduh.</p>
+    </section>
+
+    <section class="status-summary" aria-live="polite">
+      <div class="summary-copy"><span class="summary-dot" id="overallDot"></span><div><b id="overallTitle">Belum diperiksa</b><p id="overallText">Tekan tombol periksa untuk mengecek layanan.</p></div></div>
+      <button class="solid" id="checkButton" type="button">Periksa semua API</button>
+    </section>
+
+    <section class="status-list" id="statusList" aria-label="Status layanan">
+      <article class="status-card" data-service="tiktok"><div class="service-heading"><div><h2>TikTok Downloader</h2><p>tikwm.com · API utama</p></div><span class="status-pill pending">Belum diperiksa</span></div><div class="service-meta"><span>Respons <b>—</b></span><span>Pemeriksaan <b>—</b></span></div><p class="service-note">Menunggu pemeriksaan.</p></article>
+      <article class="status-card" data-service="instagram-primary"><div class="service-heading"><div><h2>Instagram Downloader</h2><p>siputzx.my.id · API utama</p></div><span class="status-pill pending">Belum diperiksa</span></div><div class="service-meta"><span>Respons <b>—</b></span><span>Pemeriksaan <b>—</b></span></div><p class="service-note">Menunggu pemeriksaan.</p></article>
+      <article class="status-card" data-service="instagram-backup"><div class="service-heading"><div><h2>Instagram Backup</h2><p>vreden.my.id · API cadangan</p></div><span class="status-pill pending">Belum diperiksa</span></div><div class="service-meta"><span>Respons <b>—</b></span><span>Pemeriksaan <b>—</b></span></div><p class="service-note">Menunggu pemeriksaan.</p></article>
+    </section>
+    <p class="status-footnote">Status diperbarui saat tombol pemeriksaan ditekan. Jika API merespons dengan error validasi, servernya tetap dapat dijangkau tetapi fungsi download belum tentu berjalan.</p>
+  </main>
+  <footer><div class="fwrap"><div><a class="brand" href="index.html"><span class="mark"></span>rayy</a><p>Download video dan foto dari TikTok serta Instagram.</p></div><nav aria-label="Menu footer"><a href="index.html">Home</a><a href="index.html#info">Info</a></nav></div><p class="legal">rayy bukan bagian dari TikTok, ByteDance, Instagram, atau Meta.</p></footer>
+  <script src="status.js" defer></script>
+</body>
+</html>
