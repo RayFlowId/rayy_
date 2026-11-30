@@ -26,8 +26,8 @@
     overallText.textContent = 'Menghubungi layanan API…';
     cards.forEach(card => paint(card, { state: 'checking', note: 'Menghubungi server API…' }));
     try {
-      const response = await fetch('/.netlify/functions/api-status', { method: 'GET', headers: { Accept: 'application/json' }, cache: 'no-store' });
-      if (!response.ok) throw new Error(`Status monitor merespons HTTP ${response.status}. Pastikan Netlify Functions sudah ter-deploy.`);
+      const response = await fetch('/api/api-status', { method: 'GET', headers: { Accept: 'application/json' }, cache: 'no-store' });
+      if (!response.ok) throw new Error(`Status monitor merespons HTTP ${response.status}. Pastikan Vercel Function sudah ter-deploy.`);
       const payload = await response.json();
       for (const card of cards) {
         const result = payload.services && payload.services[card.dataset.service];
@@ -48,7 +48,7 @@
       }
     } catch (error) {
       overallDot.className = 'summary-dot bad'; overallTitle.textContent = 'Pemeriksaan gagal'; overallText.textContent = error.message;
-      cards.forEach(card => paint(card, { state: 'offline', note: 'Tidak dapat memuat hasil pemeriksaan. Periksa deployment Netlify Functions.' }));
+      cards.forEach(card => paint(card, { state: 'offline', note: 'Tidak dapat memuat hasil pemeriksaan. Periksa deployment Vercel Function.' }));
     } finally {
       button.disabled = false; button.textContent = 'Periksa semua API';
     }
