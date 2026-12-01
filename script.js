@@ -71,8 +71,10 @@
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
       toast('Download dimulai');
     } catch {
-      window.open(url, '_blank', 'noopener'); // cadangan jika diblokir CORS
-      toast('Dibuka di tab baru. Tekan lama pada filenya, lalu pilih Simpan.');
+      const opened = window.open(url, '_blank', 'noopener');
+      toast(opened
+        ? 'File dibuka di tab baru. Gunakan menu browser untuk menyimpan.'
+        : 'Browser memblokir unduhan. Buka tautan media dan simpan dari browser.');
     } finally {
       if (btn) { btn.disabled = false; btn.innerHTML = label; }
     }
@@ -157,50 +159,68 @@
   /* =========================================================
      Instagram
      ========================================================= */
-  const VID_EXT = /\.(mp4|mov|webm|m4v)(\?|#|$)/i;
-  const IMG_EXT = /\.(jpe?g|png|webp|heic)(\?|#|$)/i;
-  const URL_KEYS = ['url', 'download_url', 'downloadUrl', 'download', 'video_url', 'videoUrl', 'video', 'image_url', 'imageUrl', 'image', 'src', 'link', 'href', 'display_url', 'thumbnail_url', 'thumbnail'];
-  const THUMB_KEYS = ['thumbnail', 'thumb', 'thumbnail_url', 'cover', 'preview', 'poster', 'display_url'];
-  const SKIP_KEYS = /avatar|profile|owner|author|user|creator/i;
+  const MEDIA_KEYS = [
+    'video_url', 'videoUrl', 'video', 'download_url', 'downloadUrl',
+    'image_url', 'imageUrl', 'display_url', 'src', 'url', 'download', 'link', 'href'
+  ];
+  const THUMB_KEYS = ['thumbnail_url', 'thumbnail', 'thumb', 'cover', 'preview', 'poster', 'display_url'];
+  const SKIP_KEYS = /avatar|profile_pic|profile_picture|owner|author|creator|username|user_info/i;
   const isHttp = (s) => typeof s === 'string' && /^https?:\/\//i.test(s);
   const isIgPage = (s) => /^https?:\/\/((www|m)\.)?instagram\.com\//i.test(s);
-  const pick = (o, keys) => { for (const k of keys) if (isHttp(o[k])) return [k, o[k]]; return null; };
 
-  // Layanan yang berbeda mengembalikan bentuk JSON yang berbeda,
-  // jadi daftar media dicari secara fleksibel dari seluruh respons.
   function extractMedia(json) {
     const items = [], seen = new Set();
     const push = (url, type, thumb) => {
-      if (isIgPage(url) || seen.has(url)) return;
-      seen.add(url); items.push({ url, type, thumb: thumb || '' });
+      if (!isHttp(url) || isIgPage(url) || seen.has(url)) return;
+      // Abaikan URL avatar/profil dan URL halaman, bukan file media.
+      if (/\/(profile|avatar|s150x150)\//i.test(url)) return;
+      seen.add(url);
+      items.push({ url, type, thumb: isHttp(thumb) && !isIgPage(thumb) ? thumb : '' });
     };
-    const typeOf = (url, key, node, thumb) => {
-      const t = String(node.type || node.media_type || node.mime || '').toLowerCase();
-      if (/video|mp4/.test(t) || /video/i.test(key)) return 'video';
-      if (/image|photo|jpe?g|png/.test(t) || /image/i.test(key)) return 'image';
-      if (VID_EXT.test(url)) return 'video';
-      if (IMG_EXT.test(url)) return 'image';
-      return thumb && thumb !== url ? 'video' : 'image';
+    const inferType = (url, key, node) => {
+      const meta = `${node.type || ''} ${node.media_type || ''} ${node.mime_type || ''} ${node.mime || ''}`.toLowerCase();
+      if (/video|mp4|reel|clip/.test(meta) || /video/i.test(key) || /\.(mp4|mov|webm|m4v)(\?|#|$)/i.test(url)) return 'video';
+      return 'image';
     };
-    const visit = (node, depth, inArray) => {
-      if (node == null || depth > 7) return;
-      if (typeof node === 'string') { if (inArray && isHttp(node)) push(node, VID_EXT.test(node) ? 'video' : 'image'); return; }
-      if (Array.isArray(node)) { node.forEach((n) => visit(n, depth + 1, true)); return; }
-      if (typeof node !== 'object') return;
-      const main = pick(node, URL_KEYS);
-      if (main) {
-        const th = pick(node, THUMB_KEYS);
-        push(main[1], typeOf(main[1], main[0], node, th && th[1]), th && th[1]);
+    const visit = (node, depth = 0, parentKey = '') => {
+      if (node == null || depth > 10) return;
+      if (Array.isArray(node)) {
+        node.forEach((child) => visit(child, depth + 1, parentKey));
         return;
       }
-      for (const [k, v] of Object.entries(node)) if (!SKIP_KEYS.test(k)) visit(v, depth + 1, false);
+      if (typeof node !== 'object') {
+        if (isHttp(node) && !SKIP_KEYS.test(parentKey)) {
+          const type = inferType(node, parentKey, {});
+          push(node, type, '');
+        }
+        return;
+      }
+
+      const thumbEntry = THUMB_KEYS.map((key) => [key, node[key]])
+        .find(([key, value]) => !SKIP_KEYS.test(key) && isHttp(value));
+      let found = false;
+      for (const key of MEDIA_KEYS) {
+        const value = node[key];
+        if (!isHttp(value) || SKIP_KEYS.test(key)) continue;
+        // Hindari mengambil link postingan Instagram sebagai file.
+        if (isIgPage(value)) continue;
+        push(value, inferType(value, key, node), thumbEntry && thumbEntry[1]);
+        found = true;
+      }
+
+      // Jangan berhenti setelah menemukan satu URL: carousel bisa memiliki
+      // beberapa media dalam satu objek atau di dalam properti turunannya.
+      for (const [key, value] of Object.entries(node)) {
+        if (SKIP_KEYS.test(key) || MEDIA_KEYS.includes(key) || THUMB_KEYS.includes(key)) continue;
+        visit(value, depth + 1, key);
+      }
     };
-    visit(json, 0, false);
+    visit(json);
     return items;
   }
 
   function findCaption(o, depth = 0) {
-    if (!o || typeof o !== 'object' || depth > 3) return '';
+    if (!o || typeof o !== 'object' || depth > 5) return '';
     for (const k of ['caption', 'title', 'description', 'text']) {
       if (typeof o[k] === 'string' && o[k].trim() && !isHttp(o[k])) return o[k].trim();
     }
@@ -211,35 +231,48 @@
     return '';
   }
 
-  // Buang parameter pelacak (?igsh=...) supaya link lebih mudah dikenali layanan.
   function cleanIg(raw) {
     try {
       const u = new URL(raw);
-      let p = u.pathname; if (!p.endsWith('/')) p += '/';
+      if (!/(^|\.)instagram\.com$/i.test(u.hostname)) throw new Error('domain');
+      let p = u.pathname;
+      if (!p.endsWith('/')) p += '/';
       return `https://www.instagram.com${p}`;
-    } catch { return raw; }
+    } catch {
+      throw new Error('Link Instagram tidak valid.');
+    }
   }
 
   async function fetchInstagram(raw) {
     const url = cleanIg(raw);
-    let lastErr = new Error('gagal');
-    for (const build of IG_APIS) {
-      const ctl = new AbortController();
-      const timer = setTimeout(() => ctl.abort(), 20000);
-      try {
-        const res = await fetch(build(url), { signal: ctl.signal });
-        if (!res.ok) throw new Error('http ' + res.status);
-        const json = await res.json();
-        const items = extractMedia(json);
-        if (items.length) {
-          const caption = findCaption(json);
-          return { data: { items, caption }, title: caption };
-        }
-        lastErr = new Error('kosong');
-      } catch (e) { lastErr = e; }
-      finally { clearTimeout(timer); }
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 35000);
+    try {
+      const res = await fetch(`/api/instagram?url=${encodeURIComponent(url)}`, {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+        cache: 'no-store',
+        signal: ctl.signal
+      });
+      let payload;
+      try { payload = await res.json(); }
+      catch { throw new Error(`Server downloader mengirim respons tidak valid (HTTP ${res.status}).`); }
+      if (!res.ok || payload.ok === false) {
+        throw new Error(payload.error || `Layanan Instagram gagal (HTTP ${res.status}).`);
+      }
+      const rawData = payload.result ?? payload.data ?? payload;
+      const items = extractMedia(rawData);
+      if (!items.length) {
+        throw new Error(payload.error || 'API merespons, tetapi URL media tidak ditemukan. Pastikan postingan bersifat publik.');
+      }
+      const caption = findCaption(rawData);
+      return { data: { items, caption }, title: caption };
+    } catch (error) {
+      if (error.name === 'AbortError') throw new Error('Permintaan terlalu lama. Coba lagi beberapa saat.');
+      throw error;
+    } finally {
+      clearTimeout(timer);
     }
-    throw lastErr;
   }
 
   function renderInstagram(result, { items, caption }) {
@@ -327,7 +360,7 @@
       ],
       emptyMsg: 'Link belum diisi. Tempel link Instagram, lalu tekan Download.',
       invalidMsg: 'Ini bukan link postingan Instagram. Pilih Salin link dari Reels atau postingan, lalu tempel lagi.',
-      failMsg: 'Media tidak bisa diambil. Akunnya mungkin privat, postingan sudah dihapus, atau layanan sedang sibuk. Cek linknya, lalu coba lagi.'
+      failMsg: 'Media Instagram belum berhasil diambil. Pastikan akun publik dan postingan masih tersedia.'
     }
   };
 
