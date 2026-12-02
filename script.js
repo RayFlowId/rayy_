@@ -423,7 +423,16 @@
       if (!cfg.valid.test(url)) return showError(cfg.invalidMsg);
       go.disabled = true; loading.hidden = false;
       try {
-        const { data, title } = await cfg.fetch(url);
+        let response, lastError;
+        let retryCount = 0;
+        try { retryCount = Math.max(0, Math.min(3, Number(JSON.parse(localStorage.getItem('rayy_v4_settings') || '{}').retry ?? 2))); } catch {}
+        for (let attempt = 0; attempt <= retryCount; attempt++) {
+          try { response = await cfg.fetch(url); break; }
+          catch (err) { lastError = err; if (attempt < retryCount) await sleep(700 * (attempt + 1)); }
+        }
+        if (!response) throw lastError || new Error('Permintaan gagal');
+        const { data, title } = response;
+        document.dispatchEvent(new CustomEvent('rayy:download-event', { detail: { platform: root.dataset.platform, url, title: title || '' } }));
         cfg.render(result, data);
         result.hidden = false;
         result.scrollIntoView({ behavior: 'smooth', block: 'start' });

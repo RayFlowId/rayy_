@@ -1,0 +1,10 @@
+{
+  "name": "Rayy Downloader",
+  "short_name": "Rayy",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "description": "Downloader TikTok dan Instagram dari Rayy."
+}
