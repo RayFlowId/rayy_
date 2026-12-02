@@ -1,18 +1,24 @@
-// Vercel Function: proxy Instagram downloader providers from the server.
-// This avoids browser-to-provider CORS failures and tries the backup provider
-// when the primary service is unavailable or returns an error.
+// Vercel Function: Instagram downloader with automatic provider fallback.
+// Configure KYZZ_API_KEY in Vercel Project Settings > Environment Variables.
+const TIMEOUT_MS = 18000;
+
 const PROVIDERS = [
   {
+    name: 'Kyzzz',
+    enabled: () => Boolean(process.env.KYZZ_API_KEY),
+    build: (url) => `https://api.kyzzz.xyz/api/download/instagram?url=${encodeURIComponent(url)}&apikey=${encodeURIComponent(process.env.KYZZ_API_KEY)}`
+  },
+  {
     name: 'Siputzx',
+    enabled: () => true,
     build: (url) => `https://api.siputzx.my.id/api/d/igdl?url=${encodeURIComponent(url)}`
   },
   {
     name: 'Vreden',
+    enabled: () => true,
     build: (url) => `https://api.vreden.my.id/api/igdl?url=${encodeURIComponent(url)}`
   }
 ];
-
-const TIMEOUT_MS = 12000;
 
 function validInstagramUrl(value) {
   try {
@@ -27,9 +33,10 @@ function validInstagramUrl(value) {
 
 function providerFailed(payload) {
   if (!payload || typeof payload !== 'object') return true;
-  if (payload.success === false || payload.ok === false) return true;
-  if (payload.status === false) return true;
-  const message = String(payload.message || payload.msg || '').toLowerCase();
+  if (payload.success === false || payload.ok === false || payload.status === false) return true;
+  if (payload.result && Array.isArray(payload.result.medias) && payload.result.medias.length) return false;
+  if (Array.isArray(payload.medias) && payload.medias.length) return false;
+  const message = String(payload.message || payload.msg || payload.error || '').toLowerCase();
   return /error|failed|gagal|not found|private|invalid url/.test(message) &&
     !payload.data && !payload.result && !payload.medias;
 }
@@ -42,7 +49,7 @@ async function requestProvider(provider, url) {
       method: 'GET',
       headers: {
         Accept: 'application/json',
-        'User-Agent': 'Mozilla/5.0 (compatible; RayyDownloader/2.0)'
+        'User-Agent': 'Mozilla/5.0 (compatible; RayyDownloader/4.0)'
       },
       signal: controller.signal,
       redirect: 'follow'
@@ -56,8 +63,9 @@ async function requestProvider(provider, url) {
     }
     if (!response.ok || providerFailed(payload)) {
       const reason = payload && (payload.message || payload.msg || payload.error);
-      throw new Error(reason ? `${provider.name}: ${String(reason).slice(0, 180)}` :
-        `${provider.name} merespons HTTP ${response.status}.`);
+      throw new Error(reason
+        ? `${provider.name}: ${String(reason).slice(0, 180)}`
+        : `${provider.name} merespons HTTP ${response.status}.`);
     }
     return payload;
   } catch (error) {
@@ -88,7 +96,8 @@ export default async function handler(req, res) {
   }
 
   const failures = [];
-  for (const provider of PROVIDERS) {
+  const providers = PROVIDERS.filter((provider) => provider.enabled());
+  for (const provider of providers) {
     try {
       const result = await requestProvider(provider, input);
       return res.status(200).json({
