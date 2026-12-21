@@ -1,20 +1,24 @@
 # rayy_
 
-## Konfigurasi API Instagram Kyzzz (Rayy Downloader V4)
+## Instagram Downloader (Rayy Downloader V4)
 
-1. Buka Vercel Dashboard → project Rayy → **Settings** → **Environment Variables**.
-2. Tambahkan:
-   - **Name:** `KYZZ_API_KEY`
-   - **Value:** API key Kyzzz milikmu.
-   - **Environment:** Production, Preview, dan Development sesuai kebutuhan.
-3. Simpan, lalu lakukan **Redeploy** agar environment variable terbaca.
-4. Endpoint website tetap `/api/instagram?url=LINK_INSTAGRAM`. API key tidak ditaruh di frontend.
+Endpoint website: `/api/instagram?url=LINK_INSTAGRAM` (Vercel Function). Logikanya sama dengan sumber Instagram (`;ig`) di Vornyx Bot:
 
-Urutan provider Instagram:
-1. Kyzzz (utama; aktif jika `KYZZ_API_KEY` tersedia)
-2. Siputzx (fallback)
-3. Vreden (fallback)
+1. **yt-dlp** - binary resmi diunduh otomatis dari GitHub ke `/tmp` saat pertama dipakai, lalu dipakai ulang selama instance hidup.
+2. **API pihak ketiga** - Siputzx (`https://api.siputzx.my.id/api/d/igdl?url={url}`), plus API lain dari `IG_APIS`.
 
-Jika key belum diatur, Kyzzz dilewati dan provider cadangan tetap berjalan. Jangan masukkan API key ke `script.js`, HTML, atau repository publik. Jika key yang pernah dibagikan sudah terpapar, buat/ganti key baru di penyedia API lalu perbarui environment variable Vercel.
+Fungsi ini mengembalikan link media langsung dan browser yang menyimpannya (tidak mengunduh file di server).
 
-Catatan: API Kyzzz dipanggil dari Vercel Function agar key tidak dikirim ke browser. Status monitor mengukur respons endpoint, bukan menjamin setiap postingan dapat diunduh.
+### Environment Variables (semua opsional)
+Vercel Dashboard -> project -> Settings -> Environment Variables, lalu Redeploy.
+
+| Nama | Fungsi |
+| --- | --- |
+| `IG_APIS` | API tambahan/pengganti, pisahkan dengan spasi atau koma, pakai `{url}` |
+| `IG_COOKIES` | Isi file cookies Netscape, membantu bila yt-dlp diminta login |
+| `YTDLP_COOKIES` | Path file cookies (alternatif `IG_COOKIES`) |
+| `YTDLP_PATH` | Path binary yt-dlp sendiri |
+| `YTDLP_AUTOINSTALL` | `0` = jangan unduh yt-dlp otomatis |
+| `IG_YTDLP` | `0` = lewati yt-dlp, langsung ke API |
+
+Catatan: fungsi dibatasi 60 detik (`vercel.json`). Status monitor hanya mengukur apakah server API terjangkau, bukan menjamin setiap postingan bisa diunduh.

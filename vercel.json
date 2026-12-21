@@ -1,4 +1,7 @@
 {
+  "functions": {
+    "api/instagram.js": { "maxDuration": 60 }
+  },
   "rewrites": [
     { "source": "/status", "destination": "/status.html" }
   ]

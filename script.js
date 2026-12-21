@@ -7,13 +7,7 @@
   const TT_API = 'https://www.tikwm.com/api/';
   const TT_ORIGIN = 'https://www.tikwm.com';
 
-  // Instagram: daftar layanan yang dicoba berurutan. Kalau yang pertama gagal
-  // atau kosong, lanjut ke berikutnya. Tambah, hapus, atau ganti sesuai kebutuhan.
-  // Tiap fungsi menerima link Instagram dan mengembalikan URL permintaan (GET, hasil JSON).
-  const IG_APIS = [
-    (u) => `https://api.siputzx.my.id/api/d/igdl?url=${encodeURIComponent(u)}`,
-    (u) => `https://api.vreden.my.id/api/igdl?url=${encodeURIComponent(u)}`
-  ];
+  // Instagram diproses di server (/api/instagram): yt-dlp lalu API cadangan, sama seperti Vornyx Bot.
 
   const TT_VALID = /^https?:\/\/((www|vt|vm|m)\.)?tiktok\.com\//i;
   const IG_VALID = /^https?:\/\/((www|m)\.)?instagram\.com\/(p|reel|reels|tv|share)\//i;
@@ -246,7 +240,7 @@
   async function fetchInstagram(raw) {
     const url = cleanIg(raw);
     const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 35000);
+    const timer = setTimeout(() => ctl.abort(), 58000);
     try {
       const res = await fetch(`/api/instagram?url=${encodeURIComponent(url)}`, {
         method: 'GET',
