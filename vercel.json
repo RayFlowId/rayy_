@@ -1,6 +1,7 @@
 {
   "functions": {
-    "api/instagram.js": { "maxDuration": 60 }
+    "api/instagram.js": { "maxDuration": 60 },
+    "api/pinterest.js": { "maxDuration": 30 }
   },
   "rewrites": [
     { "source": "/status", "destination": "/status.html" }

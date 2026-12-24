@@ -460,6 +460,7 @@
     home: 'rayy – Dashboard',
     tiktok: 'rayy – Download TikTok',
     instagram: 'rayy – Download Instagram',
+    pinterest: 'rayy – Pinterest',
     info: 'rayy – Info developer'
   };
   const views = $$('[data-view]');

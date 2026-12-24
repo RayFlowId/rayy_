@@ -22,3 +22,7 @@ Vercel Dashboard -> project -> Settings -> Environment Variables, lalu Redeploy.
 | `IG_YTDLP` | `0` = lewati yt-dlp, langsung ke API |
 
 Catatan: fungsi dibatasi 60 detik (`vercel.json`). Status monitor hanya mengukur apakah server API terjangkau, bukan menjamin setiap postingan bisa diunduh.
+
+
+## Pinterest (baru)
+Endpoint Vercel: `/api/pinterest?mode=search&q=...`, `/api/pinterest?mode=download&url=...`, `/api/pinterest?mode=stalk&username=...`, `/api/pinterest?mode=lens&url=...`. Fitur memakai konten publik dan resource web Pinterest; struktur internal Pinterest dapat berubah sewaktu-waktu. Lens hanya menerima URL gambar publik (belum upload file lokal). Hasil media ditautkan langsung ke host media asal.

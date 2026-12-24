@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>rayy – Dashboard</title>
-<meta name="description" content="rayy: download video dan foto TikTok serta Instagram. Gratis, tanpa login, bisa di semua perangkat.">
+<meta name="description" content="rayy: download video dan foto TikTok, Instagram, dan Pinterest. Gratis, tanpa login, bisa di semua perangkat.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -61,6 +61,7 @@
           <ul id="dlList" hidden>
             <li><a href="#/tiktok" data-route="tiktok"><svg class="ic"><use href="#i-tiktok"/></svg>TikTok</a></li>
             <li><a href="#/instagram" data-route="instagram"><svg class="ic"><use href="#i-instagram"/></svg>Instagram</a></li>
+            <li><a href="#/pinterest" data-route="pinterest">Pinterest</a></li>
           </ul>
         </li>
         <li><a href="#/info" data-route="info"><svg class="ic"><use href="#i-info"/></svg>Info</a></li>
@@ -71,6 +72,24 @@
 </header>
 
 <main id="main">
+
+  <section class="view" data-view="pinterest">
+    <div class="hero">
+      <h1>Pinterest, all in one.</h1>
+      <p class="lead">Cari inspirasi, ambil media dari Pin publik, dan lihat profil Pinterest.</p>
+      <div class="pin-tabs" role="group" aria-label="Mode Pinterest">
+        <button type="button" class="pin-tab active" data-mode="search">Search</button>
+        <button type="button" class="pin-tab" data-mode="download">Download</button>
+        <button type="button" class="pin-tab" data-mode="stalk">Stalk</button>
+        <button type="button" class="pin-tab" data-mode="lens">Lens</button>
+      </div>
+      <form id="pinForm" class="field"><input id="pinInput" autocomplete="off" placeholder="Cari inspirasi Pinterest..." aria-label="Input Pinterest"><button class="solid" id="pinGo" type="submit">Cari</button></form>
+      <p class="hint" id="pinHint">Masukkan kata kunci untuk mencari Pin publik.</p>
+      <p class="error" id="pinError" hidden></p>
+      <div class="loading" id="pinLoading" hidden><span class="spin"></span>Memproses Pinterest…</div>
+    </div>
+    <div id="pinResults" class="pin-results" hidden></div>
+  </section>
 
   <!-- HOME: dashboard -->
   <section class="view" data-view="home">
@@ -84,6 +103,7 @@
             <div><b>TikTok</b><span>Video HD tanpa watermark, foto, MP3</span></div>
             <svg class="ic go"><use href="#i-chev"/></svg>
           </a>
+          <a class="qcard" href="#/pinterest"><div><b>Pinterest</b><span>Search, download, profil, dan visual search</span></div><svg class="ic go"><use href="#i-chev"/></svg></a>
           <a class="qcard" href="#/instagram">
             <svg class="ic lg"><use href="#i-instagram"/></svg>
             <div><b>Instagram</b><span>Reels, video, dan foto postingan</span></div>
@@ -166,8 +186,8 @@
 
 <footer>
   <div class="fwrap">
-    <div><a class="brand" href="#/home"><span class="mark"></span>rayy</a><p>Download video, foto, dan musik dari TikTok dan Instagram dengan cepat dan rapi.</p></div>
-    <nav aria-label="Menu footer"><a href="#/home">Home</a><a href="#/tiktok">TikTok</a><a href="#/instagram">Instagram</a><a href="#/info">Info</a><a href="/status">Status API</a></nav>
+    <div><a class="brand" href="#/home"><span class="mark"></span>rayy</a><p>Download media dari TikTok, Instagram, dan Pinterest dengan cepat dan rapi.</p></div>
+    <nav aria-label="Menu footer"><a href="#/home">Home</a><a href="#/tiktok">TikTok</a><a href="#/instagram">Instagram</a><a href="#/pinterest">Pinterest</a><a href="#/info">Info</a><a href="/status">Status API</a></nav>
   </div>
   <p class="legal">rayy bukan bagian dari TikTok, ByteDance, Instagram, atau Meta. Semua konten milik pembuatnya masing-masing.</p>
 </footer>
